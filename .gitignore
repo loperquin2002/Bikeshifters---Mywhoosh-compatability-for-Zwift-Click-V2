@@ -3,3 +3,8 @@ build/
 *.xcodeproj/
 .swiftpm/
 .DS_Store
+# .NET (Windows version)
+windows/**/bin/
+windows/**/obj/
+.vs/
+*.user
