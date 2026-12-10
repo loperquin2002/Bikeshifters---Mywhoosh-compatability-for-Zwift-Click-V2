@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bikeshifters"
+version = "0.1.0"
+description = "Use a Zwift Click / Click v2 / Ride as a keyboard for trainer apps on Linux"
+readme = "README.md"
+requires-python = ">=3.11"
+# PyGObject, GTK 4 and libadwaita come from the distribution (dnf), not pip.
+dependencies = [
+    "bleak>=0.22",
+    "evdev>=1.6",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[project.scripts]
+bikeshifters = "bikeshifters.app:main"
+
+[tool.setuptools.packages.find]
+include = ["bikeshifters*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

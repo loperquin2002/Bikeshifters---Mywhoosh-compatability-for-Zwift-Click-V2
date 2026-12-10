@@ -1,0 +1,4 @@
+# Lets the logged-in desktop user create virtual keyboards through /dev/uinput, which BikeShifters
+# uses to send keystrokes. "uaccess" grants access only to the user at the active seat, the same
+# way Steam's controller rules do. Must sort before 73-seat-late.rules.
+KERNEL=="uinput", SUBSYSTEM=="misc", TAG+="uaccess", OPTIONS+="static_node=uinput"

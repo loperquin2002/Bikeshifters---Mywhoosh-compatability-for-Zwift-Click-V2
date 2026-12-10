@@ -1,0 +1,86 @@
+name: Linux
+
+on:
+  push:
+    branches: [main, linux-keystrokes]
+    tags: ['v*']
+    paths: ['linux/**', '.github/workflows/linux.yml']
+  pull_request:
+    paths: ['linux/**', '.github/workflows/linux.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # The target platform: same packages and venv layout as linux/scripts/install.sh, and the GTK window
+  # opened for real under Xvfb.
+  fedora:
+    runs-on: ubuntu-latest
+    container: fedora:latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install the packages install.sh uses
+        run: |
+          dnf install -y python3 python3-gobject gtk4 libadwaita python3-evdev python3-dbus-fast bluez \
+            xorg-x11-server-Xvfb xorg-x11-xauth which dbus-daemon dbus-tools mesa-dri-drivers
+          cat /etc/fedora-release
+          rpm -q python3 gtk4 libadwaita python3-gobject python3-dbus-fast
+
+      - name: Install the app as install.sh does
+        run: |
+          python3 -m venv --system-site-packages /opt/venv
+          /opt/venv/bin/pip install --quiet "./linux[test]"
+
+      - name: Test (unit tests and the GTK window under Xvfb)
+        working-directory: linux
+        env:
+          GSK_RENDERER: cairo
+        run: dbus-run-session -- xvfb-run -a /opt/venv/bin/python -m pytest -v -p no:cacheprovider
+
+      - name: Package
+        run: |
+          mkdir -p dist/bikeshifters-linux
+          cp -r linux/. dist/bikeshifters-linux/
+          cp LICENSE dist/bikeshifters-linux/
+          tar -C dist -czf dist/bikeshifters-linux.tar.gz bikeshifters-linux
+          ls -l dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bikeshifters-linux
+          path: dist/bikeshifters-linux.tar.gz
+
+  # A VM rather than a container, so the uinput kernel module can be loaded: checks that keystrokes
+  # really come out of the virtual keyboard.
+  uinput:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install packages
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq python3-venv python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 python3-evdev xvfb dbus
+
+      - name: Give the test user /dev/uinput and the input devices
+        run: |
+          sudo modprobe uinput
+          echo 'KERNEL=="uinput", MODE="0666"
+          SUBSYSTEM=="input", KERNEL=="event*", MODE="0666"' | sudo tee /etc/udev/rules.d/99-ci-input.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --sysname-match=uinput
+          sudo chmod 666 /dev/uinput
+
+      - name: Install the app
+        run: |
+          /usr/bin/python3 -m venv --system-site-packages venv
+          venv/bin/pip install --quiet "./linux[test]"
+
+      - name: Test (including real uinput keystrokes)
+        working-directory: linux
+        env:
+          BIKESHIFTERS_UINPUT_TEST: 1
+          GSK_RENDERER: cairo
+        run: dbus-run-session -- xvfb-run -a ../venv/bin/python -m pytest -v -p no:cacheprovider

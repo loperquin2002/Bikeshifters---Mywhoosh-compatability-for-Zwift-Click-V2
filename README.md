@@ -9,7 +9,7 @@ BikeShifters is a small background app. It connects to the Click over Bluetooth 
 
 > **Status:** early and community-made. Shifting and steering are implemented, but not every MyWhoosh version, Click firmware or PC has been tested. The **Windows version is new and hasn't been tested with a real Click yet.** Issues and logs are welcome.
 
-**Install:** [macOS](#install-on-macos) · [Windows](#install-on-windows) — then [connect MyWhoosh](#connect-mywhoosh).
+**Install:** [macOS](#install-on-macos) · [Windows](#install-on-windows) — then [connect MyWhoosh](#connect-mywhoosh). On Linux, see [Linux (keystrokes for other trainer apps)](#linux-keystrokes-for-other-trainer-apps).
 
 ---
 
@@ -77,6 +77,17 @@ From now on, start BikeShifters from **Applications**, **Launchpad** or **Spotli
 BikeShifters lives in the **notification area** (system tray, bottom right; click **^** if it's hidden). Closing its window leaves it running there; right-click the icon and choose **Exit** to quit.
 
 **Start automatically (optional):** press **Win + R**, type `shell:startup`, press Enter, and put a shortcut to `BikeShifters.exe` in the folder that opens.
+
+## Linux (keystrokes for other trainer apps)
+
+MyWhoosh doesn't run on Linux, so the Linux version only has keystroke mode. It has presets for **Zwift** (via Wine/Proton), **Biketerra**, **TrainingPeaks Virtual**, **Rouvy** and **Tacx Training**, or you can record any keys for another app. It's built for **Fedora** and is **new and untested with a real Click**.
+
+```sh
+git clone -b linux-keystrokes https://github.com/loperquin2002/Bikeshifters---Mywhoosh-compatability-for-Zwift-Click-V2.git BikeShifters
+BikeShifters/linux/scripts/install.sh
+```
+
+Then log out and back in once, and start **BikeShifters** from the app grid. Or download **bikeshifters-linux** from the latest [Linux workflow run](https://github.com/loperquin2002/Bikeshifters---Mywhoosh-compatability-for-Zwift-Click-V2/actions/workflows/linux.yml), unpack it and run `scripts/install.sh`. Full instructions are in [linux/README.md](linux/README.md).
 
 ## Connect MyWhoosh
 
@@ -175,6 +186,8 @@ windows/
   tests/BikeShifters.Core.Tests/ cross-platform unit and loopback network tests
   tests/BikeShifters.App.Tests/  Windows-only tests (mDNS registration, keystrokes)
 .github/workflows/windows.yml    Windows build, test and release
+linux/                           Linux version (Python, GTK 4, BlueZ, uinput); see linux/README.md
+.github/workflows/linux.yml      Linux tests on Fedora (GTK window under Xvfb) and Ubuntu (real uinput)
 ```
 
 ### How it works

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=BikeShifters
+Comment=Use a Zwift Click as a keyboard for trainer apps
+Exec=@EXEC@
+Icon=io.github.bikeshifters.BikeShifters
+Terminal=false
+Categories=Utility;Game;
+Keywords=zwift;click;bluetooth;cycling;trainer;
+StartupNotify=true

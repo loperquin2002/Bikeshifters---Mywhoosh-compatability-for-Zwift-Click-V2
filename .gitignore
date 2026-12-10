@@ -8,3 +8,7 @@ windows/**/bin/
 windows/**/obj/
 .vs/
 *.user
+# Python (Linux version)
+__pycache__/
+*.egg-info/
+.pytest_cache/
