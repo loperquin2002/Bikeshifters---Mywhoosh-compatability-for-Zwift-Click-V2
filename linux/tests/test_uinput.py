@@ -65,20 +65,22 @@ def test_combo_reaches_the_virtual_keyboard_in_order_with_minimum_tap_length():
         sender.close()
 
 
-def test_close_flushes_a_pending_release():
+def test_pressing_again_during_a_tap_sends_the_delayed_release_first():
     sender = UInputKeySender()
     device = find_device("BikeShifters virtual keyboard")
     try:
-        async def tap_and_close():
+        async def double_tap():
             combo = KeyCombo.parse("A")
             sender.press(combo)
             sender.release(combo)  # delayed…
-            sender.close()  # …but close sends it now, so no key is left stuck down
+            sender.press(combo)  # …but sent now, before this press
+            sender.release(combo)
+            await asyncio.sleep(MIN_PRESS_SECONDS + 0.1)
 
-        asyncio.run(tap_and_close())
+        asyncio.run(double_tap())
         time.sleep(0.1)
-        assert [(code, value) for code, value, _ in key_events(device)] == [
-            (evdev.ecodes.KEY_A, 1), (evdev.ecodes.KEY_A, 0),
-        ]
+        a = evdev.ecodes.KEY_A
+        assert [(code, value) for code, value, _ in key_events(device)] == [(a, 1), (a, 0), (a, 1), (a, 0)]
     finally:
         device.close()
+        sender.close()
