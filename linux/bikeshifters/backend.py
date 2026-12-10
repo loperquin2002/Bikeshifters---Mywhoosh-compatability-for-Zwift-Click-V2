@@ -144,6 +144,9 @@ class Backend:
         self.engine.release_all()
         await self.manager.shutdown()
         self.engine.sink.close()
+        for task in asyncio.all_tasks():  # keyboard watcher, pending test keys
+            if task is not asyncio.current_task():
+                task.cancel()
 
     def _log(self, text: str) -> None:
         self._post(lambda: self._on_log(text))

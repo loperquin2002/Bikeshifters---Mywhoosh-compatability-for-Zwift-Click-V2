@@ -11,6 +11,7 @@ if not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
     pytest.skip("no display", allow_module_level=True)
 try:
     gi.require_version("Gtk", "4.0")
+    gi.require_version("Gdk", "4.0")
     gi.require_version("Adw", "1")
 except ValueError as e:
     pytest.skip(str(e), allow_module_level=True)

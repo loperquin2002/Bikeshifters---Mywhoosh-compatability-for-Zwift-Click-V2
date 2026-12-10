@@ -27,7 +27,8 @@ class UInputKeySender:
         self._error: str | None = None
         self._last_attempt = 0.0
         self._pressed_at: dict[int, float] = {}
-        self._pending: dict[int, asyncio.TimerHandle] = {}
+        #: Delayed releases, by key code.
+        self._pending: dict[int, tuple[asyncio.TimerHandle, KeyCombo]] = {}
         self.open()
 
     def open(self) -> None:
@@ -78,7 +79,8 @@ class UInputKeySender:
         except RuntimeError:
             self._release_now(combo)
             return
-        self._pending[combo.code] = loop.call_later(MIN_PRESS_SECONDS - held_for, self._release_now, combo)
+        handle = loop.call_later(MIN_PRESS_SECONDS - held_for, self._release_now, combo)
+        self._pending[combo.code] = (handle, combo)
 
     def close(self) -> None:
         for code in list(self._pending):
@@ -98,10 +100,11 @@ class UInputKeySender:
 
     def _flush(self, code: int) -> None:
         """Run a delayed release now (before the same key is pressed again, or on close)."""
-        handle = self._pending.pop(code, None)
-        if handle is not None:
+        pending = self._pending.pop(code, None)
+        if pending is not None:
+            handle, combo = pending
             handle.cancel()
-            handle._callback(*handle._args)
+            self._release_now(combo)
 
     def _key(self, code: int, value: int) -> None:
         from evdev import ecodes
