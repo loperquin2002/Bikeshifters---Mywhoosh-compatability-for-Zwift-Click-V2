@@ -108,6 +108,18 @@ Use this to control another app, or to send keys MyWhoosh doesn't accept over th
 
 By default, keys are only sent while MyWhoosh is the app in front. MyWhoosh's default keys are K (shift up), I (shift down), A / D (steer), H (show/hide UI) and 1–7 (emotes).
 
+## Trainer bridge (macOS — cadence for trainers without a cadence sensor)
+
+Some trainers, such as the Van Rysel D100, report power and speed but no cadence. With a single rear cog (Zwift Cog) the flywheel speed is proportional to cadence, so BikeShifters can work it out and hand it to MyWhoosh.
+
+1. In the **Trainer** tab, turn on **Trainer bridge** (also available from the menu bar). BikeShifters connects to the trainer over Bluetooth.
+2. In MyWhoosh, open **Device Connection** and pair **BikeShifters Trainer** as the trainer, instead of the trainer's own Bluetooth entry. Power and resistance control pass through unchanged; cadence is added.
+3. Set **Gearing** to the chainring you ride in (default 50) and the rear cog (14 for the Zwift Cog).
+
+Turn the bridge off to use the trainer as before: BikeShifters disconnects from it and MyWhoosh pairs with it over Bluetooth directly, without cadence.
+
+Limits: cadence is derived from the physical gear, so it is wrong if you shift the front chainring without changing the setting. Coasting is detected from how fast the flywheel slows down, and reads 0.
+
 ## Troubleshooting
 
 | Problem | What to try |
@@ -167,7 +179,7 @@ The app is in `publish/BikeShifters.exe`. Use `-r win-arm64` for ARM PCs. The pr
 
 ```
 Sources/BikeShiftersCore/        macOS core logic (Swift), unit-tested
-Sources/BikeShifters/            macOS app: CoreBluetooth, SwiftUI, keystrokes
+Sources/BikeShifters/            macOS app: CoreBluetooth, SwiftUI, keystrokes, trainer bridge
 scripts/                         macOS build, install, signing, icon and test scripts
 windows/
   src/BikeShifters.Core/         Windows core logic (C#): same protocols, mappings and engine
@@ -181,7 +193,8 @@ windows/
 
 - **Zwift Click v2:** each puck advertises Zwift manufacturer data (company `0x094A`; type `0x0A` right, `0x0B` left). The app subscribes to the controller service (`FC82`) and sends the `RideOn` handshake. Button packets (`0x23`) carry a protobuf with an active-low button bitmap.
 - **MyWhoosh:** BikeShifters advertises `_openbikecontrol._tcp` over mDNS (Bonjour on macOS; Bonjour or Windows' DNS-SD API on Windows) and listens on TCP port 36867 (or any free port). MyWhoosh connects and tells it which actions it supports. A press is `01 <action> 01` and a release `01 <action> 00`. Messages have no length prefix, so they're sent at least 50 ms apart.
-- **Network exposure:** the port is reachable from your local network. Other devices there could connect and see button presses, but they can't control your computer through it.
+- **Trainer bridge (macOS):** a Mac can't see a Bluetooth sensor it advertises itself, so the bridge reaches MyWhoosh over the network instead, as a Wahoo Direct Connect device (`_wahoo-fitness-tnp._tcp`, port 36866): Bluetooth GATT requests in a 6-byte header (`version, message, sequence, response code, length`). The trainer's Fitness Machine (`1826`) and Cycling Power (`1818`) services are passed through. Cadence is added to Indoor Bike Data (`2AD2`), as crank revolutions to the power measurement (`2A63`), and flagged in the feature value (`2ACC`). Cadence = wheel rpm × cog ÷ chainring, with the D100's wheel circumference measured at 2.1 m. The trainer's power figure stays above zero while the flywheel coasts, so coasting is detected from deceleration instead (the D100 loses about 15 % of its speed per second; pedalling stays within about 2 %).
+- **Network exposure:** the ports are reachable from your local network. Other devices there could connect and see button presses or trainer data, but they can't control your computer through them.
 
 ## Acknowledgements
 

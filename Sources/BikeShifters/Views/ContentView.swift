@@ -11,6 +11,8 @@ struct ContentView: View {
                 .tabItem { Label("Controller", systemImage: "dot.radiowaves.left.and.right") }
             MappingTab()
                 .tabItem { Label("Buttons", systemImage: "keyboard") }
+            TrainerTab()
+                .tabItem { Label("Trainer", systemImage: "figure.indoor.cycle") }
             LogTab()
                 .tabItem { Label("Log", systemImage: "list.bullet.rectangle") }
         }
@@ -289,6 +291,58 @@ private struct MappingRow: View {
             .fixedSize()
             .disabled(isDirect ? mapping.direct == nil : mapping.combo == nil)
         }
+    }
+}
+
+// MARK: - Trainer
+
+private struct TrainerTab: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        @Bindable var trainer = model.trainer
+
+        Form {
+            Section {
+                Toggle("Trainer bridge", isOn: $trainer.isEnabled)
+                if trainer.isEnabled {
+                    LabeledContent("Trainer", value: trainer.trainerText)
+                    LabeledContent("MyWhoosh", value: trainer.appText)
+                }
+            } footer: {
+                Text(trainer.isEnabled
+                     ? "In MyWhoosh, open Device Connection and pair “\(TrainerBridge.networkName)” as the trainer " +
+                       "instead of the trainer's own Bluetooth entry. It carries power, resistance control and cadence."
+                     : "Off: BikeShifters leaves the trainer alone. Pair it in MyWhoosh over Bluetooth as usual " +
+                       "(no cadence). On: adds cadence for trainers without a cadence sensor, such as the Van Rysel D100.")
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+
+            if trainer.isEnabled {
+                Section("Live") {
+                    LabeledContent("Cadence", value: trainer.cadence.map { "\($0) rpm" } ?? "–")
+                    LabeledContent("Power", value: trainer.power.map { "\($0) W" } ?? "–")
+                    LabeledContent("Speed", value: trainer.speed.map { String(format: "%.1f km/h", $0) } ?? "–")
+                }
+            }
+
+            Section {
+                Stepper("Chainring: \(trainer.chainringTeeth) teeth", value: $trainer.chainringTeeth, in: 20...60)
+                Stepper("Rear cog: \(trainer.cogTeeth) teeth", value: $trainer.cogTeeth, in: 9...40)
+            } header: {
+                Text("Gearing")
+            } footer: {
+                Text("Cadence is worked out from the trainer's flywheel speed, so it needs the physical gear you ride in. " +
+                     "The Zwift Cog has 14 teeth. Change the chainring here if you shift the front derailleur. " +
+                     "Cadence reads 0 while you coast.")
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .formStyle(.grouped)
     }
 }
 

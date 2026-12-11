@@ -42,6 +42,7 @@ struct MenuBarContent: View {
 
     var body: some View {
         @Bindable var model = model
+        @Bindable var trainer = model.trainer
         Text(model.controller.statusText)
         if let battery = model.controller.batteryLevel {
             Text("Battery \(battery)%")
@@ -51,6 +52,11 @@ struct MenuBarContent: View {
         }
         Divider()
         Toggle("Send button presses", isOn: $model.isEnabled)
+        Toggle("Trainer bridge (cadence)", isOn: $trainer.isEnabled)
+        if trainer.isEnabled {
+            Text("Trainer: \(trainer.trainerText)")
+            if let cadence = trainer.cadence { Text("Cadence \(cadence) rpm") }
+        }
         if model.controller.isConnected {
             Button("Disconnect") { model.controller.disconnect() }
         } else {
