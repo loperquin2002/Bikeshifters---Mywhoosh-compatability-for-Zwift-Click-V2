@@ -29,10 +29,11 @@
     <key>NSBonjourServices</key>
     <array>
         <string>_openbikecontrol._tcp</string>
+        <string>_wahoo-fitness-tnp._tcp</string>
     </array>
     <key>NSLocalNetworkUsageDescription</key>
-    <string>BikeShifters lets MyWhoosh find and connect to your controller over the local network.</string>
+    <string>BikeShifters lets MyWhoosh find and connect to your controller and bridged trainer over the local network.</string>
     <key>NSBluetoothAlwaysUsageDescription</key>
-    <string>BikeShifters connects to your Zwift Click controller over Bluetooth to read button presses.</string>
+    <string>BikeShifters connects to your Zwift Click controller and, if the trainer bridge is on, your smart trainer over Bluetooth.</string>
 </dict>
 </plist>

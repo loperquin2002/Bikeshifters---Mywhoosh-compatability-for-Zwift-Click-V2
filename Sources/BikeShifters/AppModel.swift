@@ -14,6 +14,7 @@ struct LogLine: Identifiable {
 final class AppModel {
     let controller = ZwiftClickManager()
     let server = OpenBikeControlServer(deviceID: ProfileStore.deviceID)
+    let trainer = TrainerBridge()
     private let engine: MappingEngine
     private var tracker = ButtonStateTracker()
     @ObservationIgnored private var trustTimer: Timer?
@@ -50,6 +51,8 @@ final class AppModel {
         engine.log = { [weak self] in self?.append($0) }
         server.log = { [weak self] in self?.append($0) }
         controller.log = { [weak self] in self?.append($0) }
+        trainer.log = { [weak self] in self?.append($0) }
+        trainer.server.log = { [weak self] in self?.append($0) }
         controller.onButtons = { [weak self] buttons in self?.buttonsChanged(buttons) }
         controller.onDisconnect = { [weak self] in
             guard let self else { return }
@@ -111,6 +114,7 @@ final class AppModel {
         engine.releaseAll()
         controller.disconnect()
         server.stop()
+        trainer.shutdown()
     }
 
     private func applyOutputMode() {
